@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Code Quest</title>
+<meta name="claude:search" content="เกมผจญภัยสอนเขียนโปรแกรม C++ สำหรับมือใหม่ ผู้เล่นเติมโค้ดโครงเพื่อให้ตัวละครผ่านด่าน โลกแรกสอนชนิดข้อมูล int char string float โลกที่สองสอนเครื่องหมาย + - * / และ pow มีหน้าเนื้อหาแยกตามโลกที่เปิดอ่านได้ทุกบท และแท็บทบทวนโจทย์สุ่มของแต่ละโลก คล้ายเกมปริศนาสอนโค้ด">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f1ec;--sf:#fff;--ink:#1b2433;--mu:#566274;--ac:#e8a317;--ac-ink:#3a2700;--gr:#2f7d5b;--bad:#c8443c;--ln:#cfdad3;--code:#1e2a3a;--codeink:#e6edf5;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111a26;--sf:#1a2636;--ink:#e8eef5;--mu:#9aa8ba;--ac-ink:#2a1c00;--ln:#2c3b50;--code:#0c131d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111a26;--sf:#1a2636;--ink:#e8eef5;--mu:#9aa8ba;--ac-ink:#2a1c00;--ln:#2c3b50;--code:#0c131d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 "Noto Sans Thai",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:26px;font-weight:800;margin:0;line-height:1.2}
+h1 small{display:block;font-size:14px;font-weight:400;color:var(--mu)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--ln);background:var(--sf);color:var(--ink);padding:8px 14px;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}
+#map{padding:4px 2px 10px}.wsel{display:block;font-weight:600;margin:4px 2px}.wsel select,.bsel{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--ln);background:var(--sf);color:var(--ink);padding:0 10px}.bsel{width:100%;margin-top:8px}button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:var(--ac-ink);font-weight:600}button:disabled{opacity:.5;cursor:not-allowed}.wr{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.node{min-width:64px;flex:1;text-align:center;padding:6px 4px;border-radius:12px}
+.node[aria-current="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,var(--sf))}
+.node:disabled{opacity:.45;cursor:not-allowed}
+.node b{display:block;font-size:18px}.node span{font-size:13px;color:var(--mu)}
+.panel{background:var(--sf);border:2px solid var(--ln);border-radius:16px;padding:16px}
+.story{margin:0 0 12px}
+#scene{position:relative;height:104px;border-radius:12px;background:linear-gradient(var(--sf),color-mix(in srgb,var(--gr) 22%,var(--sf)));border:2px solid var(--ln);overflow:hidden;margin-bottom:12px}
+#scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:color-mix(in srgb,var(--gr) 55%,var(--sf))}
+#hero{position:absolute;bottom:18px;left:8px;font-size:44px;line-height:1;transition:left 1s ease-in-out;z-index:2}
+#hero.go{left:calc(100% - 168px)}
+#box{position:absolute;bottom:18px;right:10px;width:100px;text-align:center;z-index:1}
+#box .ic{font-size:44px;line-height:1}
+#tag{display:inline-block;background:var(--code);color:var(--ac);font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:0 8px;border-radius:6px}
+#box.shake{animation:sh .4s 2}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#hero{transition:none}#box.shake{animation:none}}
+#loot{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:15px;background:var(--sf);border:2px solid var(--ln);border-radius:999px;padding:0 12px}
+pre#code{background:var(--code);color:var(--codeink);border-radius:12px;padding:14px;margin:0 0 12px;font:500 18px/2.1 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap}
+pre#code select,pre#code input{font:inherit;background:#33445c;color:#ffd77a;border:2px dashed var(--ac);border-radius:8px;padding:0 6px;min-height:40px}
+pre#code input{width:5em}
+.cm{color:#8fa3bb}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#fb{margin-top:12px;padding:12px;border-radius:12px;border:2px solid var(--ln);display:none}
+#fb.ok{display:block;border-color:var(--gr)}#fb.no{display:block;border-color:var(--bad)}
+#fb strong{display:block}
+dialog{border:2px solid var(--ac);border-radius:16px;background:var(--sf);color:var(--ink);max-width:min(460px,92vw);max-height:85vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog code,.ex{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codeink);border-radius:8px;padding:4px 10px;display:inline-block}
+dialog h2{margin:0 0 8px;font-size:21px}
+.nb{border-top:1px solid var(--ln);padding-top:10px;margin-top:10px}
+.soon{margin-top:14px;color:var(--mu);font-size:15px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1>Code Quest<small>เรียน C++ ทีละขั้นผ่านเกม</small></h1>
+ <button id="bookBtn" type="button">📚 เนื้อหา</button>
+</header>
+<label class="wsel">โลก <select id="worldSel"></select></label>
+<div class="row" style="margin:6px 0 8px"><button id="tabLv" type="button" aria-pressed="true">ด่าน</button><button id="tabRv" type="button" aria-pressed="false" disabled>🔒 ทบทวน</button></div>
+<div id="map"></div>
+<section class="panel" aria-live="polite">
+ <h2 id="title" style="margin:0 0 4px;font-size:21px"></h2>
+ <p class="story" id="story"></p>
+ <div id="scene"><div id="loot"></div><div id="hero" aria-hidden="true">🦊</div><div id="box"><div class="ic">📦</div><span id="tag"></span></div></div>
+ <pre id="code" aria-label="โค้ด C++ ที่ต้องเติม"></pre>
+ <div class="row">
+  <button class="pri" id="run" type="button">▶ รันโค้ด</button>
+  <button id="next" type="button" hidden>ด่านต่อไป ➜</button>
+  <button id="skip" type="button" hidden>ข้ามข้อนี้</button>
+ </div>
+ <div id="fb" role="status"></div>
+</section>
+<p class="soon">โลกถัดไป: ป่าเงื่อนไข (if-else) และ ถ้ำวนซ้ำ (for) กำลังจะมา</p>
+</main>
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="margin-top:14px"><button class="pri" id="dlgOk" type="button">ปิด</button></div></dialog>
+<script>
+var CARDS={
+ main:{h:"โครงโปรแกรม C++",b:"#include <iostream> คือการเรียกชุดคำสั่งพื้นฐานมาใช้ ส่วน using namespace std; ช่วยให้เขียนชื่อคำสั่งได้สั้นลง int main() { ... } คือจุดที่โปรแกรมเริ่มทำงาน โค้ดที่เราเขียนอยู่ในเครื่องหมาย { } และ return 0; คือบอกว่าโปรแกรมจบการทำงานปกติ",ex:"int main() { return 0; }"},
+ int:{h:"ตัวแปร และ int",b:"ตัวแปรคือกล่องที่มีชื่อ ไว้เก็บค่า ต้องบอกก่อนว่ากล่องนี้เก็บอะไรได้ int เก็บเลขจำนวนเต็ม เช่น 7 หรือ -3 บรรทัดคำสั่งจบด้วย ; เสมอ",ex:"int apples = 7;"},
+ char:{h:"char",b:"char เก็บตัวอักษรเดียว เขียนไว้ในเครื่องหมาย ' ' (single quote) เช่น 'A' หรือ 'z'",ex:"char grade = 'A';"},
+ string:{h:"string",b:"string เก็บข้อความหลายตัวอักษร เขียนไว้ในเครื่องหมาย \" \" (double quote)",ex:"string name = \"Mali\";"},
+ float:{h:"float",b:"float เก็บเลขทศนิยม เช่น 3.5 หรือ 0.25 ถ้ามีจุดทศนิยมต้องใช้ float",ex:"float price = 3.5;"},
+ val:{h:"เปลี่ยนค่าในตัวแปร",b:"หลังเครื่องหมาย = คือค่าที่ใส่ลงกล่อง แก้ตัวเลขตรงนี้ได้ตามต้องการ ชนิดของกล่องไม่เปลี่ยน",ex:"int coins = 12;"},
+ add:{h:"บวก +",b:"ใช้ + รวมค่า ผลลัพธ์เก็บลงตัวแปรได้ เครื่องหมายอยู่ระหว่างตัวเลข เช่น 5 + 3 ได้ 8",ex:"int total = 5 + 3;"},
+ sub:{h:"ลบ -",b:"ใช้ - เอาค่าออก เช่น 10 - 4 ได้ 6 ผลลัพธ์ติดลบได้ เช่น 4 - 6 ได้ -2",ex:"int left = 10 - 4;"},
+ mul:{h:"คูณ *",b:"C++ ใช้ดอกจัน * แทน × ไม่ใช้ตัว x เช่น 4 * 6 ได้ 24",ex:"int eggs = 4 * 6;"},
+ div:{h:"หาร /",b:"ใช้ / หาร เช่น 12 / 4 ได้ 3 ระวัง: ถ้าจำนวนเต็มหารจำนวนเต็มแล้วหารไม่ลงตัว ผลลัพธ์จะถูกตัดทศนิยมทิ้ง (ดูบทถัดไป)",ex:"int each = 12 / 4;"},
+ div2:{h:"หารแล้วมีเศษ (int หาร int)",b:"ถ้าตัวตั้งและตัวหารเป็นจำนวนเต็มทั้งคู่ ผลลัพธ์จะตัดทศนิยมทิ้ง 7 / 2 ได้ 3 ถ้าอยากได้ 3.5 ต้องทำให้ตัวใดตัวหนึ่งมีจุดทศนิยม เช่น 7 / 2.0",ex:"float r = 7 / 2.0;"},
+ pow:{h:"ยกกำลัง และ pow",b:"C++ ไม่มีเครื่องหมาย ** ต้องใช้ pow(ฐาน, เลขชี้กำลัง) และใส่ #include <cmath> ผลลัพธ์เป็นเลขทศนิยม เช่น pow(2, 3) ได้ 8 ส่วนเครื่องหมาย ^ ไม่ใช่ยกกำลัง",ex:"float r = pow(2, 3);"},
+ mod:{h:"หารเอาเศษ %",b:"ใช้ % หาเศษจากการหาร เช่น 7 % 2 ได้ 1 (เพราะ 7 = 2 × 3 + 1) ใช้กับจำนวนเต็มเท่านั้น และมีประโยชน์มากในโจทย์โปรแกรมมิ่ง",ex:"int r = 7 % 2;"}
+};
+var ORDER=[["โลก 1: หมู่บ้านกล่อง (ชนิดข้อมูล)",["main","int","char","string","float","val"]],["โลก 2: โรงงานเครื่องคิดเลข (เครื่องหมายคำนวณ)",["add","sub","mul","div","div2","pow","mod"]]];
+var WORLDS=[{n:"โลก 1: หมู่บ้านกล่อง",a:0,z:4},{n:"โลก 2: โรงงานเครื่องคิดเลข",a:5,z:10}];
+var LV=[
+ {t:"ลังแอปเปิล",card:"int",loot:"🍎 × 7",story:"คนในหมู่บ้านเก็บแอปเปิลได้ 7 ผล ช่วยเลือกป้ายตู้ให้ถูก เพื่อให้เจ้าจิ้งจอกเก็บของเข้าตู้",code:["{0} apples = 7;"],
+  B:[{o:["int","char","string"],a:"int",w:{char:"char เก็บตัวอักษรเดียว ไม่ใช่จำนวนของ",string:"string ใช้เก็บข้อความ ถ้าเป็นข้อความต้องมีเครื่องหมาย \" \" ครอบ"}}],hint:"7 เป็นเลขจำนวนเต็ม ไม่ใช่ตัวอักษร และไม่ใช่ข้อความใน \" \""},
+ {t:"ป้ายเกรด",card:"char",loot:"🏅 'A'",story:"ครูมอบเหรียญเกรดให้ 1 เหรียญ ตัวอักษรบนเหรียญคือ A เลือกชนิดข้อมูลให้ตรงกับตู้",code:["{0} grade = 'A';"],
+  B:[{o:["int","char","string","float"],a:"char",w:{int:"int ใช้กับตัวเลข แต่ A เป็นตัวอักษร",string:"string ใช้กับข้อความหลายตัวอักษรใน \" \" แต่ 'A' เป็นตัวอักษรเดียว",float:"float ใช้กับเลขทศนิยม ไม่ใช่ตัวอักษร"}}],hint:"สังเกตเครื่องหมาย ' ' ครอบตัวอักษรเดียว"},
+ {t:"ป้ายชื่อ",card:"string",loot:"🪧 \"Mali\"",story:"ช่างไม้ทำป้ายชื่อชาวบ้านชื่อ Mali ต้องใช้ตู้ชนิดไหนถึงจะเก็บชื่อทั้งคำได้",inc:"#include <string>\n",code:["{0} name = \"Mali\";"],
+  B:[{o:["int","char","string","float"],a:"string",w:{int:"int ใช้กับตัวเลข ไม่ใช่ข้อความ",char:"char เก็บได้แค่ 1 ตัวอักษร แต่ \"Mali\" มี 4 ตัว",float:"float ใช้กับเลขทศนิยม ไม่ใช่ข้อความ"}}],hint:"ข้อความที่มีหลายตัวอักษรอยู่ใน \" \""},
+ {t:"ถุงน้ำตาล",card:"float",loot:"🍬 3.5 กก.",story:"พ่อค้าขายน้ำตาลหนัก 3.5 กิโลกรัม ตู้ชนิดไหนเก็บเลขที่มีจุดทศนิยมได้",code:["{0} sugar = 3.5;"],
+  B:[{o:["int","char","string","float"],a:"float",w:{int:"int เก็บทศนิยมไม่ได้ ค่า 3.5 จะถูกตัดเหลือ 3",char:"char เก็บได้แค่ 1 ตัวอักษร ไม่ใช่ตัวเลขทศนิยม",string:"string ใช้กับข้อความใน \" \" แต่ 3.5 เป็นตัวเลข"}}],hint:"มีจุดทศนิยมอยู่ในค่า"},
+ {t:"ประตูหมู่บ้าน",card:"val",loot:"🚪 ต้องใช้ 12 เหรียญ",story:"ประตูหมู่บ้านจะเปิดเมื่อมีเหรียญ 12 เหรียญ ชนิดตัวแปรถูกใส่ให้แล้ว คราวนี้ให้แก้ค่าตรงช่องว่างให้ถูกต้อง",code:["int coins = {0};"],tag:"int",
+  B:[{text:1,a:"12",chk:function(v){if(!v)return"ยังไม่ได้ใส่ตัวเลข";if(v.indexOf(".")>=0)return"int เก็บเฉพาะจำนวนเต็ม ไม่มีจุดทศนิยม";if(!/^\d+$/.test(v))return"ช่องนี้ต้องเป็นตัวเลข";return"ตอนนี้เก็บได้ "+v+" เหรียญ ซึ่งไม่ตรงกับที่ประตูต้องการ ลองแก้เลขใหม่"}}],hint:"ประตูต้องการกี่เหรียญ ใส่เลขนั้น"},
+ {t:"สะพานบวก",card:"add",loot:"🎯 เป้าหมาย: 8",story:"มีชาวบ้าน 5 คนอยู่บนสะพาน แล้วมีมาสมทบอีก 3 คน เจ้าจิ้งจอกต้องนับให้ได้ 8 คน เลือกเครื่องหมายให้ถูก",code:["int people = 5 {0} 3;"],tag:"int",
+  B:[{o:["+","-","*","/"],a:"+",w:{"-":"ลบ: 5 - 3 ได้ 2 ไม่ใช่ 8","*":"คูณ: 5 * 3 ได้ 15 ไม่ใช่ 8","/":"หาร: 5 / 3 ได้ 1 (int ตัดทศนิยมทิ้ง) ไม่ใช่ 8"}}],hint:"มีคนเพิ่มเข้ามา ต้องรวมจำนวนเข้าด้วยกัน"},
+ {t:"ตะกร้าแอปเปิล",card:"sub",loot:"🎯 เป้าหมาย: 6",story:"ตะกร้ามีแอปเปิล 10 ผล แจกให้เพื่อนบ้านไป 4 ผล ต้องเหลือ 6 ผล เลือกเครื่องหมายให้ถูก",code:["int left = 10 {0} 4;"],tag:"int",
+  B:[{o:["+","-","*","/"],a:"-",w:{"+":"บวก: 10 + 4 ได้ 14 ซึ่งมากกว่าเดิม","*":"คูณ: 10 * 4 ได้ 40","/":"หาร: 10 / 4 ได้ 2 (ตัดทศนิยมทิ้ง)"}}],hint:"ของถูกแจกออกไป จำนวนต้องลดลง"},
+ {t:"ฟาร์มไข่",card:"mul",loot:"🎯 เป้าหมาย: 24",story:"ฟาร์มมีไข่ 4 ถาด ถาดละ 6 ฟอง รวมต้องได้ 24 ฟอง ในโค้ดใช้ * แทนเครื่องหมาย ×",code:["int eggs = 4 {0} 6;"],tag:"int",
+  B:[{o:["+","-","*","/"],a:"*",w:{"+":"บวก: 4 + 6 ได้ 10","-":"ลบ: 4 - 6 ได้ -2","/":"หาร: 4 / 6 ได้ 0 (int ตัดทศนิยมทิ้ง)"}}],hint:"จำนวนเท่า ๆ กันหลายชุด คือการคูณ"},
+ {t:"แบ่งขนม",card:"div",loot:"🎯 เป้าหมาย: 3",story:"มีขนม 12 ชิ้น แบ่งให้เด็ก 4 คนเท่ากัน คนละ 3 ชิ้น เลือกเครื่องหมายให้ถูก",code:["int each = 12 {0} 4;"],tag:"int",
+  B:[{o:["+","-","*","/"],a:"/",w:{"+":"บวก: 12 + 4 ได้ 16","-":"ลบ: 12 - 4 ได้ 8","*":"คูณ: 12 * 4 ได้ 48"}}],hint:"แบ่งให้เท่า ๆ กัน คือการหาร"},
+ {t:"ขนมที่หารไม่ลงตัว",card:"div2",loot:"🎯 เป้าหมาย: 3.5",story:"ขนม 7 ชิ้น แบ่งให้ 2 คน ต้องได้คนละ 3.5 ชิ้น แต่ถ้าเขียน 7 / 2 ผลที่ได้คือ 3 เลือกตัวหารที่ทำให้ได้ 3.5",code:["float each = 7 / {0};"],tag:"float",
+  B:[{o:["2","2.0"],a:"2.0",w:{"2":"7 / 2 คือ int หาร int ได้ 3 (ตัดทศนิยมทิ้ง) แล้วค่อยใส่ใน float จึงได้ 3.0"}}],hint:"ตัวหารต้องมีจุดทศนิยม"},
+ {t:"เซลล์แบ่งตัว",card:"pow",loot:"🎯 เป้าหมาย: 2 ยกกำลัง 3 = 8",story:"ต้องการค่า 2 ยกกำลัง 3 ซึ่งเท่ากับ 8 เลือกวิธีเขียนที่ถูกต้องใน C++",inc:"#include <cmath>\n",code:["float cells = {0};"],tag:"float",
+  B:[{o:["2 ** 3","pow(2, 3)","2 ^ 3","2 * 3"],a:"pow(2, 3)",w:{"2 ** 3":"C++ ไม่มีเครื่องหมาย ** โค้ดนี้จะ error","2 ^ 3":"^ ใน C++ ไม่ใช่ยกกำลัง แต่เป็น XOR ระดับบิต 2 ^ 3 ได้ 1","2 * 3":"คูณ: 2 * 3 ได้ 6 ส่วนยกกำลัง 3 คือคูณ 2 สามตัว (2 × 2 × 2)"}}],hint:"ใน C++ ยกกำลังใช้ฟังก์ชัน pow(ฐาน, เลขชี้กำลัง)"}
+];
+var S={cur:0,world:0,done:{},seen:{},wrong:0};
+try{var sv=JSON.parse(localStorage.getItem("cq1")||"null");if(sv){S.done=sv.done||{};S.seen=sv.seen||{}}}catch(e){}
+function save(){try{localStorage.setItem("cq1",JSON.stringify({done:S.done,seen:S.seen}))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function unlocked(i){return i===0||S.done[i-1]}
+function drawMap(){var m=$("map"),sel=$("worldSel");if(!sel.options.length){WORLDS.forEach(function(w,j){var o=document.createElement("option");o.value=j;o.textContent=w.n;sel.appendChild(o)});sel.onchange=function(){S.world=+sel.value;setMode(false)}}sel.value=S.world;for(var j=0;j<WORLDS.length;j++)sel.options[j].disabled=!unlocked(WORLDS[j].a);m.innerHTML="";var w=WORLDS[S.world];var r=document.createElement("div");r.className="wr";r.setAttribute("role","list");m.appendChild(r);for(var i=w.a;i<=w.z;i++){(function(i){var b=document.createElement("button");b.className="node";b.type="button";b.disabled=!unlocked(i);if(i===S.cur)b.setAttribute("aria-current","true");var st=S.done[i]?"✓":(unlocked(i)?"เล่น":"🔒");b.innerHTML="<b>"+(i+1)+"</b><span>"+st+"</span>";b.onclick=function(){load(i)};b.setAttribute("role","listitem");r.appendChild(b)})(i)}drawTabs()}
+
+function book(){var d=$("dlgBody");d.innerHTML="";var h=document.createElement("h2");h.textContent="เนื้อหา";d.appendChild(h);var s=document.createElement("select");s.className="bsel";s.setAttribute("aria-label","เลือกโลก");ORDER.forEach(function(g,i){var o=document.createElement("option");o.value=i;o.textContent=g[0];s.appendChild(o)});s.value=S.bw||0;d.appendChild(s);var box=document.createElement("div");d.appendChild(box);function show(){S.bw=+s.value;box.innerHTML="";ORDER[S.bw][1].forEach(function(k){var n=document.createElement("div");n.className="nb";var b=document.createElement("b");b.textContent=CARDS[k].h;var p=document.createElement("p");p.style.margin="4px 0";p.textContent=CARDS[k].b;var e=document.createElement("span");e.className="ex";e.textContent=CARDS[k].ex;n.appendChild(b);n.appendChild(p);n.appendChild(e);box.appendChild(n)})}s.onchange=show;show();$("dlgOk").onclick=function(){$("dlg").close()};$("dlg").showModal()}
+function tagUpd(){var l=S.l,s=$("code").querySelector("select");$("tag").textContent=l.tag||(s&&s.value?s.value:"?")}
+function load(i,p){S.cur=i;S.wrong=0;if(!p)WORLDS.forEach(function(w,j){if(i>=w.a&&i<=w.z)S.world=j});var l=p||LV[i];S.l=l;$("title").textContent=p?l.t:"ด่าน "+(i+1)+": "+l.t;$("story").textContent=l.story;$("loot").textContent=l.loot;$("hero").className="";$("box").className="";$("box").querySelector(".ic").textContent="📦";$("fb").className="";$("fb").innerHTML="";$("next").hidden=true;$("next").textContent=p?"ข้อต่อไป ➜":"ด่านต่อไป ➜";$("skip").hidden=!p;$("run").disabled=false;
+ var pre=$("code");pre.innerHTML="";var hd=document.createElement("span");hd.className="cm";hd.textContent="#include <iostream>\n"+(l.inc||"")+"using namespace std;\n\nint main() {\n    ";pre.appendChild(hd);l.code.forEach(function(line,li){if(li)pre.appendChild(document.createTextNode("\n    "));var parts=line.split(/\{(\d)\}/);parts.forEach(function(p,j){if(j%2===0){pre.appendChild(document.createTextNode(p))}else{var b=l.B[+p],e;if(b.o){e=document.createElement("select");e.setAttribute("aria-label","เลือกชนิดข้อมูล");var z=document.createElement("option");z.value="";z.textContent="เลือก";e.appendChild(z);b.o.forEach(function(o){var q=document.createElement("option");q.value=o;q.textContent=o;e.appendChild(q)});e.onchange=tagUpd}else{e=document.createElement("input");e.type="text";e.inputMode="decimal";e.setAttribute("aria-label","ใส่ค่า");e.value=b.num?"":"0"}e.dataset.b=p;pre.appendChild(e)}})});
+ var ft=document.createElement("span");ft.className="cm";ft.textContent="\n    return 0;\n}";pre.appendChild(ft);tagUpd();drawMap()}
+function msg(cls,h,t){var f=$("fb");f.className=cls;f.innerHTML="<strong></strong><span></span>";f.querySelector("strong").textContent=h;f.querySelector("span").textContent=t}
+function run(){var l=S.l,bad=null;$("fb").className="";$("run").disabled=true;
+ l.B.forEach(function(b,i){if(bad)return;var e=$("code").querySelector("[data-b='"+i+"']"),v=e.value.trim();if(b.o){if(!v)bad="ยังไม่ได้เลือกชนิดข้อมูล กดช่องสีเหลืองในโค้ดเพื่อเลือก";else if(v!==b.a)bad=(b.w&&b.w[v])||"ยังไม่ถูก ลองคิดใหม่"}else if(b.num?!(v!==""&&Number(v)===+b.a):v!==b.a){bad=b.chk(v)}});
+ $("hero").className="go";
+ setTimeout(function(){if(!bad){if(!S.rv){S.done[S.cur]=1;save()}$("box").querySelector(".ic").textContent="🎁";msg("ok",S.rv?"ถูกต้อง!":"ผ่านด่านแล้ว!",S.rv?"กดข้อต่อไปเพื่อสุ่มข้อใหม่":"โค้ดทำงานถูกต้อง เจ้าจิ้งจอกเก็บของเข้าตู้สำเร็จ");drawMap();if(S.rv){$("next").hidden=false}else{if(S.cur<LV.length-1)$("next").hidden=false;if(S.cur===WORLDS[S.world].z)msg("ok","จบโลกนี้แล้ว!","ปลดล็อกแท็บทบทวนของโลกนี้แล้ว ลองกดแท็บทบทวนเพื่อฝึกโจทย์สุ่ม")}}
+  else{S.wrong++;$("box").classList.add("shake");$("box").querySelector(".ic").textContent="💥";msg("no","ยังไม่ถูก ลองอีกครั้ง",bad);setTimeout(function(){$("hero").className="";$("box").className="";$("box").querySelector(".ic").textContent="📦";$("run").disabled=false},S.rv?200:1300)}
+  if(!bad)$("run").disabled=false},S.rv?0:1100)}
+var DQ=String.fromCharCode(34),SQ=String.fromCharCode(39);
+function R(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function P(a){return a[R(0,a.length-1)]}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=R(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function ap(a,o,b){return o==='+'?a+b:o==='-'?a-b:o==='*'?a*b:o==='/'?Math.trunc(a/b):a%b}
+function ex1(o,lit){var n=/^-?\d+(\.\d+)?$/.test(lit);if(o==='int')return n?'int เก็บทศนิยมไม่ได้ ส่วนหลังจุดจะถูกตัดทิ้ง':'int ใช้กับตัวเลขล้วน ๆ แต่ค่านี้มีเครื่องหมายคำพูดครอบอยู่';if(o==='char')return n?'char เก็บตัวอักษรเดียว ไม่ใช่ชนิดสำหรับตัวเลข':'char ใช้เครื่องหมายคำพูดเดี่ยวครอบตัวอักษรเดียว แต่ค่านี้ไม่ตรงแบบนั้น';if(o==='string')return n?'string ใช้กับข้อความที่มีเครื่องหมายคำพูดคู่ครอบ แต่ค่านี้ไม่มี':'string ใช้เครื่องหมายคำพูดคู่ครอบข้อความ แต่ค่านี้ไม่ตรงแบบนั้น';return n?'float ใช้เก็บเลขทศนิยม แต่ค่านี้เป็นจำนวนเต็ม ซึ่งมีชนิดที่ตรงกว่า':'float ใช้กับตัวเลข แต่ค่านี้มีเครื่องหมายคำพูดครอบอยู่'}
+function gW1(){var t=P(['int','char','string','float']),lit,nm;if(t==='int'){lit=String(R(-20,300));nm=P(['count','coins','apples','score'])}else if(t==='char'){lit=SQ+P('ABCDEFGHKMNPQRSTWXYZabcdefghkmnpqrstwxyz'.split(''))+SQ;nm=P(['letter','grade','initial','symbol'])}else if(t==='string'){lit=DQ+P(['cat','code','fox','Mali','Rin','star','moon',String(R(1,99)),P('ABCDEFG'.split(''))])+DQ;nm=P(['word','name','title','text'])}else{lit=R(1,99)+'.'+P(['5','25','75','2','8']);nm=P(['price','weight','height','rate'])}var w={};['int','char','string','float'].forEach(function(o){if(o!==t)w[o]=ex1(o,lit)});return{k:'a',t:'ทบทวนโลก 1',story:'เลือกชนิดข้อมูลที่ตรงกับค่านี้ที่สุด',loot:'',inc:'#include <string>\n',code:['{0} '+nm+' = '+lit+';'],B:[{o:['int','char','string','float'],a:t,w:w}]}}
+function gW2(){var k=P(['a','b','c','d']),a,b,o,p={k:k,t:'ทบทวนโลก 2',loot:'',inc:'#include <cmath>\n'};
+if(k==='a'){o=P(['+','-','*','/','%']);b=R(2,9);a=o==='-'?R(b+1,40):o==='*'?R(2,12):R(b+2,60);if(a%b===0&&(o==='/'||o==='%'))a++;var ans=ap(a,o,b);p.story='ค่าของ r หลังโค้ดนี้ทำงานคือเท่าไร พิมพ์ตัวเลขในช่องสีเหลือง';p.tag='int';p.code=['int r = '+a+' '+o+' '+b+';','// r มีค่าเท่ากับ {0}'];p.B=[{text:1,num:1,a:String(ans),chk:function(v){if(!/^-?\d+(\.\d+)?$/.test(v))return 'ช่องนี้ต้องเป็นตัวเลข';var n=Number(v),m=[];['+','-','*','/','%'].forEach(function(q){if(q!==o&&ap(a,q,b)===n)m.push(q)});if(o==='/'&&Math.abs(n-a/b)<1e-9)return 'ค่านี้เป็นผลหารแบบทศนิยม แต่ int หาร int จะตัดส่วนทศนิยมทิ้ง';if(o==='/'&&n===Math.round(a/b))return 'int หาร int ไม่ปัดเศษ แต่ตัดส่วนทศนิยมทิ้ง';if(m.length)return 'ค่านี้คือผลของเครื่องหมาย '+m[0]+' แต่โค้ดใช้เครื่องหมายอื่น';return 'ยังไม่ตรง ลองคิดทีละขั้นว่าเครื่องหมายนี้ทำอะไร'}}]}
+else if(k==='b'){var c,t=0;do{o=P(['+','-','*','/']);b=R(2,9);a=o==='-'?R(b+1,30):o==='/'?b*R(2,9):R(2,12);c=['+','-','*','/'].filter(function(q){return ap(a,q,b)===ap(a,o,b)});t++}while(c.length>1&&t<50);var w={};['+','-','*','/'].forEach(function(q){if(q!==o)w[q]=a+' '+q+' '+b+' ได้ '+ap(a,q,b)+' ไม่ใช่ค่าที่ต้องการ'});p.story='เลือกเครื่องหมายให้ r มีค่าเท่ากับ '+ap(a,o,b);p.tag='int';p.code=['int r = '+a+' {0} '+b+';'];p.B=[{o:['+','-','*','/'],a:o,w:w}]}
+else if(k==='c'){b=P([2,4,5]);do{a=R(3,40)}while(a%b===0);var w2={};w2[String(b)]=a+' / '+b+' เป็น int หาร int ได้ '+Math.trunc(a/b)+' (ตัดทศนิยมทิ้ง) ก่อนนำไปเก็บใน float';p.story='ต้องการให้ r เท่ากับ '+(a/b)+' พอดี เลือกตัวหารที่ทำให้ได้ค่านี้';p.tag='float';p.code=['float r = '+a+' / {0};'];p.B=[{o:sh([String(b),b+'.0']),a:b+'.0',w:w2}]}
+else{a=R(2,5);b=R(2,4);var w3={};w3[a+' ** '+b]='C++ ไม่มีเครื่องหมาย ** โค้ดนี้จะ error';w3[a+' ^ '+b]='^ ใน C++ คือ XOR ระดับบิต '+a+' ^ '+b+' ได้ '+(a^b);w3[a+' * '+b]='คูณ ได้ '+(a*b)+' ส่วนยกกำลังคือการคูณตัวเลขซ้ำกัน';p.story='ต้องการค่า '+a+' ยกกำลัง '+b+' เลือกวิธีเขียนที่ถูกต้องใน C++';p.tag='float';p.code=['float r = {0};'];p.B=[{o:sh(['pow('+a+', '+b+')',a+' ** '+b,a+' ^ '+b,a+' * '+b]),a:'pow('+a+', '+b+')',w:w3}]}
+return p}
+var GEN=[gW1,gW2];
+function nextRv(){var p,n=0;do{p=GEN[S.world]();n++}while(S.lk===p.k&&n<5);S.lk=p.k;load(S.cur,p)}
+function wdone(w){for(var i=WORLDS[w].a;i<=WORLDS[w].z;i++)if(!S.done[i])return false;return true}
+function drawTabs(){var u=wdone(S.world);$('tabRv').disabled=!u;$('tabRv').textContent=u?'ทบทวน':'🔒 ทบทวน';$('tabLv').setAttribute('aria-pressed',String(!S.rv));$('tabRv').setAttribute('aria-pressed',String(!!S.rv))}
+function setMode(rv){if(rv&&!wdone(S.world))return;S.rv=rv;$('map').hidden=rv;$('scene').hidden=rv;if(rv){nextRv();drawTabs();return}var w=WORLDS[S.world],i=w.a;while(i<w.z&&S.done[i])i++;if(unlocked(i))load(i);else drawMap()}
+$("run").onclick=run;$("next").onclick=function(){S.rv?nextRv():load(S.cur+1)};$('skip').onclick=nextRv;$('tabLv').onclick=function(){setMode(false)};$('tabRv').onclick=function(){setMode(true)};$("bookBtn").onclick=book;
+var first=0;while(first<LV.length-1&&S.done[first])first++;load(first);
+</script>
+</body>
+</html>
